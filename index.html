@@ -42,10 +42,6 @@
               <input type="text" class="form-control" id="raza" required placeholder="Ej: Pelirrojo">
             </div>
             <div class="mb-3">
-              <label class="form-label">Propietario</label>
-              <input type="text" class="form-control" id="propietario" required placeholder="Ej: Juan Pérez">
-            </div>
-            <div class="mb-3">
               <label class="form-label">Imagen del gato</label>
               <input type="file" class="form-control" id="imagen" accept="image/*" required>
               <img id="preview" alt="Vista previa">
@@ -61,11 +57,9 @@
   <script>
     const BACKEND_URL = "https://backend-gatos-viws.onrender.com/gato";
 
-    
     document.getElementById("imagen").addEventListener("change", (e) => {
       const file = e.target.files[0];
       const preview = document.getElementById("preview");
-
       if (file) {
         preview.src = URL.createObjectURL(file);
         preview.style.display = "block";
@@ -77,17 +71,14 @@
 
     document.getElementById("formGato").addEventListener("submit", async (e) => {
       e.preventDefault();
-
       const resultadoDiv = document.getElementById("resultado");
       resultadoDiv.style.display = "none";
 
-      
       const formData = new FormData();
       formData.append("nombre", document.getElementById("nombre").value.trim());
       formData.append("edad", document.getElementById("edad").value);
       formData.append("peso", document.getElementById("peso").value);
       formData.append("raza", document.getElementById("raza").value.trim());
-      formData.append("propietario", document.getElementById("propietario").value.trim());
 
       const imagenInput = document.getElementById("imagen");
       if (imagenInput.files.length > 0) {
@@ -95,27 +86,19 @@
       }
 
       try {
-        const respuesta = await fetch(BACKEND_URL, {
-          method: "POST",
-          body: formData
-        });
-        
+        const respuesta = await fetch(BACKEND_URL, { method: "POST", body: formData });
         const data = await respuesta.json();
-
         if (respuesta.ok) {
           resultadoDiv.className = "alert alert-success mt-4";
-          resultadoDiv.innerHTML = data.mensaje + 
-            (data.imagenUrl ? `<br><img src="${data.imagenUrl}" style="max-width:100%; margin-top:10px; border-radius:8px;">` : "");
+          resultadoDiv.innerHTML = data.mensaje;
         } else {
           resultadoDiv.className = "alert alert-danger mt-4";
-          resultadoDiv.textContent = data.mensaje || "Error al registrar el gato.";
+          resultadoDiv.textContent = data.mensaje || "Error al registrar.";
         }
-        
         resultadoDiv.style.display = "block";
       } catch (error) {
-        console.error(error);
         resultadoDiv.className = "alert alert-danger mt-4";
-        resultadoDiv.textContent = "Error de conexión con el servidor.";
+        resultadoDiv.textContent = "Error de conexión.";
         resultadoDiv.style.display = "block";
       }
     });
